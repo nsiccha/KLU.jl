@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "line": {
+    "repo": "nsiccha/KLU.jl",
+    "ref": "dogfood",
+    "sha": "e97a101932d2ab172289f9d6f25814cb5ef84a22"
+  },
+  "upstream": {
+    "repo": "JuliaSparse/KLU.jl",
+    "ref": "main",
+    "sha": "31feaad95fcba1ee00dbe34d46950a546ba59546"
+  },
+  "prepared_at": "2026-12-02T22:29:30Z",
+  "problems": [
+    {
+      "id": "julia-110-initialization",
+      "role": "fix",
+      "title": "Current KLU on Julia 1.10",
+      "summary": "KLU 0.6.1 requires Julia 1.12 and calls a SuiteSparse initializer absent from older SparseArrays. This repair retains the current factorization implementation, restores Julia 1.10 metadata compatibility, and respects eager versus lazy allocator initialization.",
+      "repairs": [],
+      "upstream_refs": [
+        {
+          "url": "https://github.com/JuliaSparse/KLU.jl/issues/62",
+          "relation": "related"
+        }
+      ],
+      "fix": {
+        "branch": "dogfood",
+        "commits": [
+          {
+            "sha": "e97a101932d2ab172289f9d6f25814cb5ef84a22",
+            "title": "Restore Julia 1.10 support with version-aware SuiteSparse initialization",
+            "original": [
+              "e97a101932d2ab172289f9d6f25814cb5ef84a22"
+            ]
+          }
+        ],
+        "why_together": "The compatibility bounds and initializer guard are both needed to resolve and run the current implementation on Julia 1.10."
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "31feaad95fcba1ee00dbe34d46950a546ba59546",
+          "julia": "1.10.12",
+          "tests": [
+            "test/initialization.jl",
+            "SelectedInversion test/test_klu.jl"
+          ],
+          "result": "passed",
+          "detail": "28 initialization/copy/serialization/refactorization checks and 278 SelectedInversion extension checks; Linux x86_64. SuiteSparse_jll 7.2.1+1. No claim for other platforms or intermediate Julia releases."
+        },
+        {
+          "base": "31feaad95fcba1ee00dbe34d46950a546ba59546",
+          "julia": "1.13.4",
+          "tests": [
+            "test/initialization.jl",
+            "SelectedInversion test/test_klu.jl"
+          ],
+          "result": "passed",
+          "detail": "28 initialization/copy/serialization/refactorization checks and 278 SelectedInversion extension checks; Linux x86_64. SuiteSparse_jll 7.10.1+0. No claim for other platforms or intermediate Julia releases."
+        }
+      ]
+    }
+  ]
+}
