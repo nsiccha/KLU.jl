@@ -93,10 +93,12 @@ function _klu_name(name, Tv, Ti)
     return Symbol(replace(outname, "__"=>"_"))
 end
 function _common(T)
-    # SparseArrays requires this before any use of libklu. Otherwise its solvers switch the
-    # allocator on first use, and memory from libc's malloc is then freed through `jl_free`.
-    # Each KLUFactorization gets its `common` here, before libklu allocates anything for it.
-    SparseArrays.LibSuiteSparse.init_suitesparse()
+    # Older SparseArrays initializes SuiteSparse eagerly when CHOLMOD loads. Newer
+    # versions initialize it lazily, so call their initializer before libklu allocates
+    # anything. Otherwise a later stdlib solve can switch allocators under live factors.
+    @static if isdefined(SparseArrays.LibSuiteSparse, :init_suitesparse)
+        SparseArrays.LibSuiteSparse.init_suitesparse()
+    end
     if T == Int64
         common = klu_l_common()
         ok = klu_l_defaults(Ref(common))

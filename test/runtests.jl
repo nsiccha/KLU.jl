@@ -6,6 +6,8 @@ using Serialization
 using SparseArrays: SparseMatrixCSC, sparse, sprand, spzeros, dropzeros!, nnz, nonzeros
 using LinearAlgebra
 
+include("initialization.jl")
+
 @testset "KLU Wrappers" begin
     # All libraries come from the JLL, rather than from names found by the system.
     for lib in (:libklu, :libamd, :libbtf, :libcolamd, :libsuitesparseconfig)
